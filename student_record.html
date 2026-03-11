@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCP Clinic - Student Records</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: #0b1a4a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed, .sidebar.active {
+            transform: translateX(-260px);
+        }
+
+        .logo-section {
+            padding: 20px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-subtext {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #14b8a6;
+            margin-top: 2px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 16px;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 4px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .menu a.active {
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sign-out {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sign-out button {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .sign-out button:hover {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .main {
+            flex-grow: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main.shifted {
+            margin-left: 0;
+        }
+
+        .top-header {
+            background-color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #1c33cc);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0b1a4a;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: #6b7280;
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover {
+            color: #8b5cf6;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .user-role {
+            color: #14b8a6;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-role::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .content {
+            padding: 24px;
+            flex-grow: 1;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #8b5cf6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 280px;
+            transition: all 0.3s ease;
+            background-color: #f9fafb;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background-color: white;
+            width: 320px;
+        }
+
+        .new-entry-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(28, 51, 204, 0.3);
+        }
+
+        .new-entry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(28, 51, 204, 0.4);
+        }
+
+        /* Table Header */
+        .table-header {
+            display: flex;
+            background-color: #f9fafb;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .table-header div {
+            flex: 1;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Student Row */
+        .student-row {
+            display: flex;
+            padding: 20px 0;
+            border-bottom: 1px solid #f3f4f6;
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .student-row:hover {
+            background-color: #f9fafb;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .student-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .student-id {
+            font-weight: 600;
+            color: #3b82f6;
+            font-size: 14px;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 15px;
+            margin: 4px 0;
+        }
+
+        .student-meta {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .info-item i {
+            width: 16px;
+            color: #8b5cf6;
+        }
+
+        .emergency-card {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .emergency-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .emergency-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .emergency-phone {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .health-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .allergy-badge {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .health-detail {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .view-btn {
+            padding: 10px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0b1a4a;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #1f2937;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background-color: #f9fafb;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background-color: white;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(28, 51, 204, 0.4);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background-color: #0b1a4a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 16px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .search-input:focus {
+                width: 100%;
+            }
+
+            .new-entry-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .student-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .table-header {
+                display: none;
+            }
+
+            .student-col::before {
+                content: attr(data-label);
+                font-size: 11px;
+                text-transform: uppercase;
+                color: #6b7280;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <button class="hamburger" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <div class="logo-section">
+                <div class="logo-img">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="logo-text">BCP CLINIC</div>
+                <div class="logo-subtext">Medical Services</div>
+            </div>
+            
+            <ul class="menu">
+                <li><a href="index.html" onclick="setActive(this)">
+                    <i class="fas fa-th-large"></i>
+                    Dashboard
+                </a></li>
+                <li><a href="#" class="active" onclick="setActive(this)">
+                    <i class="fas fa-user-graduate"></i>
+                    Student Records
+                </a></li>
+                <li><a href="smart_triage.html" onclick="setActive(this)">
+                    <i class="fas fa-stethoscope"></i>
+                    Smart Triage
+                </a></li>
+                <li><a href="medicine_inventory.html" onclick="setActive(this)">
+                    <i class="fas fa-pills"></i>
+                    Medicine Inventory
+                </a></li>
+                <li><a href="medical_clearance.html" onclick="setActive(this)">
+                    <i class="fas fa-file-medical-alt"></i>
+                    Medical Clearance
+                </a></li>
+                <li><a href="analytics.html" onclick="setActive(this)">
+                    <i class="fas fa-chart-line"></i>
+                    Detailed Analytics
+                </a></li>
+                <li><a href="health_incident.html" onclick="setActive(this)">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Health Incident
+                </a></li>
+                <li><a href="clinic_staff.html" onclick="setActive(this)">
+                    <i class="fas fa-user-md"></i>
+                    Clinic Staff
+                </a></li>
+            </ul>
+            
+            <div class="sign-out">
+                <button onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sign Out
+                </button>
+            </div>
+        </nav>
+
+        <main class="main" id="main">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="header-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <span class="page-title">STUDENT RECORDS</span>
+                </div>
+                
+                <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-name">Nurse Admin Jessica</div>
+                        <div class="user-role">Station 01 Online</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="card class="card-header">
+                    <div">
+                        <div class="card-title">
+                            <i class="fas fa-users"></i>
+                            Student Masterlist
+                        </div>
+                        <div class="controls">
+                            <input type="text" class="search-input" placeholder="Search student..." onkeyup="filterStudents()">
+                            <button class="new-entry-btn" onclick="openModal()">
+                                <i class="fas fa-plus"></i>
+                                New Entry
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-header">
+                        <div>Student Information</div>
+                        <div>Personal & Address</div>
+                        <div>Emergency Contact</div>
+                        <div>Health Summary</div>
+                        <div>Action</div>
+                    </div>
+
+                    <div id="studentList">
+                        <div class="student-row fade-in">
+                            <div class="student-col" data-label="STUDENT INFORMATION">
+                                <div class="student-id">ID: 218363618</div>
+                                <div class="student-name">Juan P. Dela Cruz</div>
+                                <div class="student-meta">Male | 21 Years Old | BSIT 3-A</div>
+                            </div>
+                            <div class="student-col" data-label="PERSONAL & ADDRESS">
+                                <div class="info-item">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    Jan 15, 2005
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    123 Street, Brgy San Jose Quezon City
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="EMERGENCY CONTACT">
+                                <div class="emergency-card">
+                                    <div class="emergency-title">Guardian / Parent</div>
+                                    <div class="emergency-name">Maria Dela Cruz</div>
+                                    <div class="emergency-phone">0917-123-4567</div>
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="HEALTH SUMMARY">
+                                <div class="health-info">
+                                    <span class="allergy-badge">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        ALLERGY: IBUPROFEN
+                                    </span>
+                                    <div class="health-detail">Blood Type: O+</div>
+                                    <div class="health-detail">Asthma</div>
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="ACTION">
+                                <button class="view-btn" onclick="viewRecord('Juan P. Dela Cruz')">
+                                    <i class="fas fa-eye"></i>
+                                    View Full Record
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="student-row fade-in">
+                            <div class="student-col" data-label="STUDENT INFORMATION">
+                                <div class="student-id">ID: s23017362</div>
+                                <div class="student-name">Maria Clarisse Reyes</div>
+                                <div class="student-meta">Female | 19 Years Old | BSHM 1-B</div>
+                            </div>
+                            <div class="student-col" data-label="PERSONAL & ADDRESS">
+                                <div class="info-item">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    May 08, 2006
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    13 Panganay Village Caloocan City
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="EMERGENCY CONTACT">
+                                <div class="emergency-card">
+                                    <div class="emergency-title">Guardian / Parent</div>
+                                    <div class="emergency-name">Analyn Reyes</div>
+                                    <div class="emergency-phone">0876-987-4906</div>
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="HEALTH SUMMARY">
+                                <div class="health-info">
+                                    <div class="health-detail" style="color: #059669; font-weight: 600;">NO KNOWN ALLERGIES</div>
+                                    <div class="health-detail">Blood Type: A+</div>
+                                    <div class="health-detail">None</div>
+                                </div>
+                            </div>
+                            <div class="student-col" data-label="ACTION">
+                                <button class="view-btn" onclick="viewRecord('Maria Clarisse Reyes')">
+                                    <i class="fas fa-eye"></i>
+                                    View Full Record
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="newEntryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">New Student Entry</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newEntryForm">
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" class="form-input" placeholder="Enter Student ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" placeholder="Enter Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select class="form-select" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Birthdate</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-input" placeholder="Enter Address" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emergency Contact Name</label>
+                        <input type="text" class="form-input" placeholder="Enter Contact Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emergency Contact Phone</label>
+                        <input type="text" class="form-input" placeholder="Enter Contact Phone" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            sidebar.classList.toggle('active');
+            main.classList.toggle('shifted');
+        }
+
+        // Set Active Menu
+        function setActive(element) {
+            const links = document.querySelectorAll('.menu a');
+            links.forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Sign Out
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Filter Students
+        function filterStudents() {
+            const input = document.querySelector('.search-input');
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelectorAll('.student-row');
+
+            rows.forEach(row => {
+                const name = row.querySelector('.student-name').innerText.toUpperCase();
+                const id = row.querySelector('.student-id').innerText.toUpperCase();
+                if (name.indexOf(filter) > -1 || id.indexOf(filter) > -1) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // View Record
+        function viewRecord(name) {
+            alert('Viewing full record for: ' + name);
+        }
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('newEntryModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('newEntryModal').classList.remove('active');
+        }
+
+        function saveStudent() {
+            alert('New student entry saved successfully!');
+            closeModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('newEntryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

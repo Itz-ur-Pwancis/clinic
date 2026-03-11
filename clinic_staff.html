@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCP Clinic - Staff Management</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: #0b1a4a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed, .sidebar.active {
+            transform: translateX(-260px);
+        }
+
+        .logo-section {
+            padding: 20px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-subtext {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #14b8a6;
+            margin-top: 2px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 16px;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 4px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .menu a.active {
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sign-out {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sign-out button {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .sign-out button:hover {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .main {
+            flex-grow: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main.shifted {
+            margin-left: 0;
+        }
+
+        .top-header {
+            background-color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #1c33cc);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0b1a4a;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: #6b7280;
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover {
+            color: #8b5cf6;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .user-role {
+            color: #14b8a6;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-role::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .content {
+            padding: 24px;
+            flex-grow: 1;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0b1a4a;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 280px;
+            transition: all 0.3s ease;
+            background-color: #f9fafb;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background-color: white;
+            width: 320px;
+        }
+
+        .register-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(28, 51, 204, 0.3);
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(28, 51, 204, 0.4);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            font-weight: 600;
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .table td {
+            padding: 16px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Staff Info */
+        .staff-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 14px;
+        }
+
+        .avatar.sn {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        }
+
+        .avatar.md {
+            background: linear-gradient(135deg, #c084fc, #8b5cf6);
+        }
+
+        .avatar.nurse {
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        .staff-details strong {
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .staff-details small {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .role-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .schedule {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .contact {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .duty-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .duty-btn.on-duty {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .duty-btn.off-duty {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .duty-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.3s;
+            padding: 8px;
+        }
+
+        .delete-btn:hover {
+            color: #ef4444;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background-color: #0b1a4a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 16px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .search-input:focus {
+                width: 100%;
+            }
+
+            .register-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table th, .table td {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+
+            .staff-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <button class="hamburger" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <div class="logo-section">
+                <div class="logo-img">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="logo-text">BCP CLINIC</div>
+                <div class="logo-subtext">Medical Services</div>
+            </div>
+            
+            <ul class="menu">
+                <li><a href="index.html" onclick="setActive(this)">
+                    <i class="fas fa-th-large"></i>
+                    Dashboard
+                </a></li>
+                <li><a href="student_record.html" onclick="setActive(this)">
+                    <i class="fas fa-user-graduate"></i>
+                    Student Records
+                </a></li>
+                <li><a href="smart_triage.html" onclick="setActive(this)">
+                    <i class="fas fa-stethoscope"></i>
+                    Smart Triage
+                </a></li>
+                <li><a href="medicine_inventory.html" onclick="setActive(this)">
+                    <i class="fas fa-pills"></i>
+                    Medicine Inventory
+                </a></li>
+                <li><a href="medical_clearance.html" onclick="setActive(this)">
+                    <i class="fas fa-file-medical-alt"></i>
+                    Medical Clearance
+                </a></li>
+                <li><a href="analytics.html" onclick="setActive(this)">
+                    <i class="fas fa-chart-line"></i>
+                    Detailed Analytics
+                </a></li>
+                <li><a href="health_incident.html" onclick="setActive(this)">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Health Incident
+                </a></li>
+                <li><a href="#" class="active" onclick="setActive(this)">
+                    <i class="fas fa-user-md"></i>
+                    Clinic Staff
+                </a></li>
+            </ul>
+            
+            <div class="sign-out">
+                <button onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sign Out
+                </button>
+            </div>
+        </nav>
+
+        <main class="main" id="main">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="header-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <span class="page-title">CLINIC STAFF</span>
+                </div>
+                
+                <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-name">Nurse Admin Jessica</div>
+                        <div class="user-role">Station 01 Online</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">
+                                <i class="fas fa-users" style="color: #8b5cf6; margin-right: 8px;"></i>
+                                Medical Staff Directory
+                            </div>
+                            <div class="card-subtitle">Manage clinic personnel & duty status</div>
+                        </div>
+                        <div class="controls">
+                            <input type="text" class="search-input" placeholder="Search staff..." onkeyup="searchStaff()">
+                            <button class="register-btn" onclick="registerStaff()">
+                                <i class="fas fa-plus"></i>
+                                Register New Staff
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="table" id="staffTable">
+                            <thead>
+                                <tr>
+                                    <th>Personnel Name</th>
+                                    <th>Role/Specialization</th>
+                                    <th>Shift Schedule</th>
+                                    <th>Contact No.</th>
+                                    <th>Duty Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="staff-info">
+                                            <div class="avatar nurse">JJ</div>
+                                            <div class="staff-details">
+                                                <strong>Jessica Jacob, RN</strong><br>
+                                                <small>Staff ID: 3469687</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="role-badge">Head Nurse</span></td>
+                                    <td class="schedule">8:00 AM - 5:00 PM</td>
+                                    <td class="contact">0912-345-6789</td>
+                                    <td><span class="duty-btn on-duty" onclick="toggleStatus(this)">● On Duty</span></td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="staff-info">
+                                            <div class="avatar md">JC</div>
+                                            <div class="staff-details">
+                                                <strong>Josh Cudiamat, MD</strong><br>
+                                                <small>Staff ID: 1234567</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="role-badge">School Physician</span></td>
+                                    <td class="schedule">10:00 AM - 3:00 PM</td>
+                                    <td class="contact">0912-345-6789</td>
+                                    <td><span class="duty-btn off-duty" onclick="toggleStatus(this)">● Off Duty</span></td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="staff-info">
+                                            <div class="avatar sn">MR</div>
+                                            <div class="staff-details">
+                                                <strong>Maria Reyes, SN</strong><br>
+                                                <small>Staff ID: 7890123</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="role-badge">Staff Nurse</span></td>
+                                    <td class="schedule">7:00 AM - 4:00 PM</td>
+                                    <td class="contact">0918-765-4321</td>
+                                    <td><span class="duty-btn on-duty" onclick="toggleStatus(this)">● On Duty</span></td>
+                                    <td><button class="delete-btn" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            sidebar.classList.toggle('active');
+            main.classList.toggle('shifted');
+        }
+
+        // Set Active Menu
+        function setActive(element) {
+            const links = document.querySelectorAll('.menu a');
+            links.forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Sign Out
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                window.location.href = 'login.html';
+            }
+        }
+        function toggleStatus(el) {
+            if (el.classList.contains('on-duty')) {
+                el.classList.remove('on-duty');
+                el.classList.add('off-duty');
+                el.innerHTML = '● Off Duty';
+            } else {
+                el.classList.remove('off-duty');
+                el.classList.add('on-duty');
+                el.innerHTML = '● On Duty';
+            }
+        }
+
+        // Delete Row
+        function deleteRow(btn) {
+            if (confirm('Are you sure you want to remove this staff member?')) {
+                btn.closest('tr').remove();
+            }
+        }
+
+        // Search Staff
+        function searchStaff() {
+            const input = document.querySelector('.search-input').value.toUpperCase();
+            const rows = document.querySelectorAll('#staffTable tbody tr');
+
+            rows.forEach(row => {
+                const text = row.innerText.toUpperCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+
+        // Register Staff
+        function registerStaff() {
+            const name = prompt('Enter Staff Name:');
+            if (!name) return;
+            
+            const role = prompt('Enter Role/Position:');
+            if (!role) return;
+
+            const table = document.querySelector('#staffTable tbody');
+            const row = table.insertRow();
+
+            const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            const staffId = Math.floor(Math.random() * 9000000) + 1000000;
+
+            row.innerHTML = `
+                <td>
+                    <div class="staff-info">
+                        <div class="avatar nurse">${initials}</div>
+                        <div class="staff-details">
+                            <strong>${name}</strong><br>
+                            <small>Staff ID: ${staffId}</small>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="role-badge">${role}</span></td>
+                <td class="schedule">9:00 AM - 4:00 PM</td>
+                <td class="contact">09XX-XXX-XXXX</td>
+                <td><span class="duty-btn off-duty" onclick="toggleStatus(this)">● Off Duty</span></td>
+                <td><button class="delete-btn" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+            `;
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCP Clinic - Analytics</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: #0b1a4a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed, .sidebar.active {
+            transform: translateX(-260px);
+        }
+
+        .logo-section {
+            padding: 20px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-subtext {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #14b8a6;
+            margin-top: 2px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 16px;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 4px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .menu a.active {
+            background: linear-gradient(135deg, #1c33cc, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sign-out {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sign-out button {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .sign-out button:hover {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .main {
+            flex-grow: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main.shifted {
+            margin-left: 0;
+        }
+
+        .top-header {
+            background-color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #1c33cc);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0b1a4a;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: #6b7280;
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover {
+            color: #8b5cf6;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .user-role {
+            color: #14b8a6;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-role::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .content {
+            padding: 24px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0b1a4a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title i {
+            color: #8b5cf6;
+        }
+
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .analytics-bottom {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        /* Referral Rate */
+        .referral-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .referral-rate {
+            font-size: 56px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .referral-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .referral-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #d1fae5;
+            color: #059669;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background-color: #0b1a4a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .analytics-bottom {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 16px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <button class="hamburger" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <div class="logo-section">
+                <div class="logo-img">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="logo-text">BCP CLINIC</div>
+                <div class="logo-subtext">Medical Services</div>
+            </div>
+            
+            <ul class="menu">
+                <li><a href="index.html" onclick="setActive(this)">
+                    <i class="fas fa-th-large"></i>
+                    Dashboard
+                </a></li>
+                <li><a href="student_record.html" onclick="setActive(this)">
+                    <i class="fas fa-user-graduate"></i>
+                    Student Records
+                </a></li>
+                <li><a href="smart_triage.html" onclick="setActive(this)">
+                    <i class="fas fa-stethoscope"></i>
+                    Smart Triage
+                </a></li>
+                <li><a href="medicine_inventory.html" onclick="setActive(this)">
+                    <i class="fas fa-pills"></i>
+                    Medicine Inventory
+                </a></li>
+                <li><a href="medical_clearance.html" onclick="setActive(this)">
+                    <i class="fas fa-file-medical-alt"></i>
+                    Medical Clearance
+                </a></li>
+                <li><a href="#" class="active" onclick="setActive(this)">
+                    <i class="fas fa-chart-line"></i>
+                    Detailed Analytics
+                </a></li>
+                <li><a href="health_incident.html" onclick="setActive(this)">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Health Incident
+                </a></li>
+                <li><a href="clinic_staff.html" onclick="setActive(this)">
+                    <i class="fas fa-user-md"></i>
+                    Clinic Staff
+                </a></li>
+            </ul>
+            
+            <div class="sign-out">
+                <button onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sign Out
+                </button>
+            </div>
+        </nav>
+
+        <main class="main" id="main">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="header-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span class="page-title">DETAILED ANALYTICS</span>
+                </div>
+                
+                <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-name">Nurse Admin Jessica</div>
+                        <div class="user-role">Station 01 Online</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Top Row -->
+                <div class="analytics-grid">
+                    <!-- Department Visits -->
+                    <div class="card fade-in" style="animation-delay: 0.1s">
+                        <div class="card-title">
+                            <i class="fas fa-building"></i>
+                            Department Visits
+                        </div>
+                        <canvas id="departmentChart" style="max-height: 220px;"></canvas>
+                    </div>
+
+                    <!-- Gender Status -->
+                    <div class="card fade-in" style="animation-delay: 0.2s">
+                        <div class="card-title">
+                            <i class="fas fa-users"></i>
+                            Gender-Based Status
+                        </div>
+                        <canvas id="genderChart" style="max-height: 220px;"></canvas>
+                    </div>
+
+                    <!-- Referral Tracker -->
+                    <div class="card fade-in" style="animation-delay: 0.3s">
+                        <div class="card-title">
+                            <i class="fas fa-ambulance"></i>
+                            Referral Tracker
+                        </div>
+                        <div class="referral-container">
+                            <div class="referral-rate">2.4%</div>
+                            <div class="referral-label">Hospital Transfer Rate</div>
+                            <div class="referral-trend">
+                                <i class="fas fa-arrow-down"></i>
+                                0.5% from last month
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row -->
+                <div class="analytics-bottom">
+                    <!-- Common Health Issues -->
+                    <div class="card fade-in" style="animation-delay: 0.4s">
+                        <div class="card-title">
+                            <i class="fas fa-heartbeat"></i>
+                            Common Health Issues
+                        </div>
+                        <canvas id="healthIssuesChart" style="max-height: 280px;"></canvas>
+                    </div>
+
+                    <!-- Peak Visit Hours -->
+                    <div class="card fade-in" style="animation-delay: 0.5s">
+                        <div class="card-title">
+                            <i class="fas fa-clock"></i>
+                            Peak Visit Hours
+                        </div>
+                        <canvas id="peakHoursChart" style="max-height: 280px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            sidebar.classList.toggle('active');
+            main.classList.toggle('shifted');
+        }
+
+        // Set Active Menu
+        function setActive(element) {
+            const links = document.querySelectorAll('.menu a');
+            links.forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Sign Out
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Department Chart
+        const deptCtx = document.getElementById('departmentChart').getContext('2d');
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: ['BSIT', 'BSHM', 'BSBA', 'BSED', 'BSCRIM'],
+                datasets: [{
+                    label: 'Visits',
+                    data: [120, 85, 65, 45, 30],
+                    backgroundColor: [
+                        '#8b5cf6',
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444'
+                    ],
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f3f4f6' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Gender Chart
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Male', 'Female'],
+                datasets: [{
+                    data: [45, 55],
+                    backgroundColor: ['#3b82f6', '#ec4899'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                        }
+                    }
+                },
+                cutout: '65%',
+            }
+        });
+
+        // Health Issues Chart
+        const healthCtx = document.getElementById('healthIssuesChart').getContext('2d');
+        new Chart(healthCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Fever', 'Headache', 'Cough/Cold', 'Injuries', 'Allergies', 'Others'],
+                datasets: [{
+                    data: [35, 25, 20, 10, 5, 5],
+                    backgroundColor: [
+                        '#ef4444',
+                        '#f59e0b',
+                        '#3b82f6',
+                        '#8b5cf6',
+                        '#10b981',
+                        '#6b7280'
+                    ],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true,
+                        }
+                    }
+                },
+                cutout: '55%',
+            }
+        });
+
+        // Peak Hours Chart
+        const peakCtx = document.getElementById('peakHoursChart').getContext('2d');
+        new Chart(peakCtx, {
+            type: 'bar',
+            data: {
+                labels: ['8AM', '9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM', '4PM'],
+                datasets: [{
+                    label: 'Patients',
+                    data: [5, 15, 25, 30, 22, 12, 18, 20, 8],
+                    backgroundColor: '#8b5cf6',
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#f3f4f6' }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
